@@ -1,0 +1,278 @@
+﻿@page "/"
+@rendermode InteractiveServer
+@using System.Net.Http.Json
+@using PropertySearchUI.Services
+@inject HttpClient Http
+@inject IJSRuntime JS
+@inject QueryHistoryService History
+@inject NavigationManager Nav
+
+<div class="page">
+
+    <div class="results" @onscroll="HandleScroll" @ref="scrollDiv">
+
+        @if (loading && listings.Count == 0)
+        {
+            <div class="loader">
+                <div class="spinner"></div>
+                <p>Searching properties...</p>
+            </div>
+        }
+
+        <!-- PROPERTY FEED -->
+        <div class="feed">
+
+            @foreach (var item in visibleListings)
+            {
+                <div class="property-card">
+
+                    <img src="@item.image" class="property-image" />
+
+                    <div class="property-body">
+
+                        <div class="price">@item.price</div>
+
+                        <div class="title">@item.title</div>
+
+                        <div class="suburb">@item.suburb</div>
+
+                        <div class="meta">
+                            🛏 @item.bedrooms bedrooms
+                            &nbsp;&nbsp;
+                            🛁 @item.bathrooms bathrooms
+                        </div>
+
+                        <a href="@item.link" target="_blank" class="view-btn">
+                            View Property
+                        </a>
+
+                    </div>
+
+                </div>
+            }
+
+        </div>
+
+        @if (loadingMore)
+        {
+            <div class="loader-small">
+                Loading more...
+            </div>
+        }
+
+    </div>
+
+
+    <!-- SEARCH BAR -->
+    <div class="search-bar">
+
+        <input @bind="query"
+               @bind:event="oninput"
+               placeholder="2 bedroom apartment in Rondebosch under 2 million"
+               @onkeydown="HandleKeyPress" />
+
+        <button @onclick="ToggleSearch">
+
+            @if (loading)
+            {
+                <span>Stop</span>
+            }
+            else
+            {
+                <span>Search</span>
+            }
+
+        </button>
+
+    </div>
+
+
+    <!-- AI SUGGESTIONS -->
+    <div class="ai-suggestions">
+
+        <div class="suggestion"
+             @onclick='() => UseSuggestion("2 bedroom apartment in Rondebosch under 2 million")'>
+            2 bedroom apartment in Rondebosch under 2 million
+        </div>
+
+        <div class="suggestion"
+             @onclick='() => UseSuggestion("student apartments near UCT")'>
+            student apartments near UCT
+        </div>
+
+        <div class="suggestion"
+             @onclick='() => UseSuggestion("sea view apartments in Camps Bay")'>
+            sea view apartments in Camps Bay
+        </div>
+
+    </div>
+
+</div>
+
+
+@code {
+
+    ElementReference scrollDiv;
+
+    string query = "";
+
+    bool loading = false;
+    bool loadingMore = false;
+
+    CancellationTokenSource cancelToken;
+
+    List<PropertyListing> listings = new();
+    List<PropertyListing> visibleListings = new();
+
+    int pageSize = 1;   // one card per scroll batch
+
+    async Task ToggleSearch()
+    {
+
+        if (loading)
+        {
+            cancelToken?.Cancel();
+            loading = false;
+            return;
+        }
+
+        await Search();
+    }
+
+    async Task Search()
+    {
+
+        cancelToken = new CancellationTokenSource();
+
+        listings.Clear();
+        visibleListings.Clear();
+
+        loading = true;
+
+        History.AddQuery(query);
+
+        var url =
+        "https://property-search-api.azurewebsites.net/api/property/intent?query="
+        + Uri.EscapeDataString(query);
+
+        try
+        {
+
+            var response =
+                await Http.GetFromJsonAsync<SearchResponse>(url, cancelToken.Token);
+
+            listings = response?.listings ?? new();
+
+            LoadMore();
+
+        }
+        catch (TaskCanceledException)
+        {
+            Console.WriteLine("Search stopped");
+        }
+
+        loading = false;
+
+    }
+
+    async Task UseSuggestion(string suggestion)
+    {
+        query = suggestion;
+        await Search();
+    }
+
+    void LoadMore()
+    {
+
+        var next = listings
+            .Skip(visibleListings.Count)
+            .Take(pageSize)
+            .ToList();
+
+        visibleListings.AddRange(next);
+
+    }
+
+    async Task HandleScroll()
+    {
+
+        var pos = await JS.InvokeAsync<double>(
+            "eval",
+            "document.querySelector('.results').scrollTop + document.querySelector('.results').clientHeight"
+        );
+
+        var height = await JS.InvokeAsync<double>(
+            "eval",
+            "document.querySelector('.results').scrollHeight"
+        );
+
+        if (pos >= height - 200)
+        {
+
+            if (visibleListings.Count < listings.Count)
+            {
+                loadingMore = true;
+
+                await Task.Delay(300);
+
+                LoadMore();
+
+                loadingMore = false;
+            }
+
+        }
+
+    }
+
+    void HandleKeyPress(KeyboardEventArgs e)
+    {
+
+        if (e.Key == "Enter")
+        {
+            _ = Search();
+        }
+
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var uri = new Uri(Nav.Uri);
+
+        var queryParam =
+            System.Web.HttpUtility.ParseQueryString(uri.Query)
+            .Get("q");
+
+        if (!string.IsNullOrEmpty(queryParam))
+        {
+            query = queryParam;
+            await Search();
+        }
+    }
+
+    public class SearchResponse
+    {
+        public List<PropertyListing> listings { get; set; }
+    }
+
+    public class PropertyListing
+    {
+
+        public string title { get; set; }
+
+        public string price { get; set; }
+
+        public string suburb { get; set; }
+
+        public string address { get; set; }
+
+        public string image { get; set; }
+
+        public string link { get; set; }
+
+        public int bedrooms { get; set; }
+
+        public int bathrooms { get; set; }
+
+    }
+
+}

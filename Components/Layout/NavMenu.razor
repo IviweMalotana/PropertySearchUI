@@ -1,0 +1,59 @@
+﻿@inject QueryHistoryService History
+@inject NavigationManager Nav
+@implements IDisposable
+
+<div class="sidebar">
+
+    <div class="sidebar-title">
+        PropertySearch
+    </div>
+
+    <div class="query-list">
+
+        @foreach (var q in History.Queries)
+        {
+            <div class="query-item"
+                 @onclick="() => SelectQuery(q)">
+                @q
+            </div>
+        }
+
+    </div>
+
+    <div class="sidebar-footer">
+
+        <div class="user">
+            Iviwe Malotana
+        </div>
+
+        <div class="org">
+            IVWM Properties
+        </div>
+
+    </div>
+
+</div>
+
+@code {
+
+    protected override void OnInitialized()
+    {
+        History.OnChange += HandleHistoryChanged;
+    }
+
+    async void HandleHistoryChanged()
+    {
+        await InvokeAsync(StateHasChanged);
+    }
+
+    void SelectQuery(string q)
+    {
+        Nav.NavigateTo($"/?q={Uri.EscapeDataString(q)}");
+    }
+
+    public void Dispose()
+    {
+        History.OnChange -= HandleHistoryChanged;
+    }
+
+}

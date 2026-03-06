@@ -1,0 +1,189 @@
+body {
+    margin: 0;
+    font-family: system-ui;
+}
+
+/* LAYOUT */
+
+.app-layout {
+    display: flex;
+    height: 100vh;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+    width: 260px;
+    background: #111;
+    color: white;
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar-title {
+    padding: 22px;
+    font-weight: 700;
+    border-bottom: 1px solid #222;
+}
+
+.query-list {
+    flex: 1;
+    overflow-y: auto;
+}
+
+.query-item {
+    padding: 14px 20px;
+    cursor: pointer;
+    border-bottom: 1px solid #222;
+    font-size: 14px;
+}
+
+    .query-item:hover {
+        background: #222;
+    }
+
+.sidebar-footer {
+    padding: 20px;
+    border-top: 1px solid #222;
+}
+
+.user {
+    font-weight: 600;
+}
+
+.org {
+    font-size: 12px;
+    color: #aaa;
+}
+
+/* MAIN */
+
+.main-content {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    background: #f6f6f6;
+}
+
+/* PAGE */
+
+.page {
+    width: 100%;
+    max-width: 900px;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+}
+
+/* RESULTS */
+
+.results {
+    flex: 1;
+    overflow-y: auto;
+    padding: 40px 20px;
+}
+
+/* PROPERTY CARD */
+
+.property-card {
+    background: white;
+    border-radius: 12px;
+    margin-bottom: 30px;
+    overflow: hidden;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+}
+
+.property-image {
+    width: 100%;
+    height: 420px;
+    object-fit: cover;
+}
+
+.property-body {
+    padding: 22px;
+}
+
+.price {
+    font-size: 26px;
+    font-weight: bold;
+}
+
+.title {
+    margin-top: 6px;
+    font-size: 18px;
+}
+
+.suburb {
+    margin-top: 4px;
+    color: #666;
+}
+
+.meta {
+    margin-top: 10px;
+}
+
+.view-btn {
+    margin-top: 12px;
+    display: inline-block;
+    color: #0078ff;
+}
+
+/* SEARCH BAR */
+
+.search-bar {
+    display: flex;
+    gap: 10px;
+    padding: 16px;
+    border-top: 1px solid #eee;
+    background: white;
+}
+
+    .search-bar input {
+        flex: 1;
+        padding: 14px;
+        border-radius: 10px;
+        border: 1px solid #ddd;
+        font-size: 15px;
+    }
+
+    .search-bar button {
+        padding: 14px 20px;
+        border: none;
+        background: black;
+        color: white;
+        border-radius: 10px;
+        cursor: pointer;
+    }
+
+/* SUGGESTIONS */
+
+.ai-suggestions {
+    display: flex;
+    gap: 10px;
+    padding: 10px 0;
+    flex-wrap: wrap;
+}
+
+.suggestion {
+    background: #eee;
+    padding: 8px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+    .suggestion:hover {
+        background: #ddd;
+    }
+
+/* LOADING */
+
+.loader {
+    text-align: center;
+    padding: 60px;
+}
+
+.loader-small {
+    text-align: center;
+    padding: 20px;
+}
